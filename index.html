@@ -250,6 +250,7 @@ dialog::backdrop{background:rgba(0,0,0,.18)}
 .dvid[hidden]{display:none}
 .vgal{display:flex;justify-content:center;border:1px solid var(--faint);border-radius:12px;overflow:hidden;background:#000}
 .vfr{display:block;border:0;width:auto;max-width:100%;height:min(72vh,640px);aspect-ratio:9/16;background:#000}
+.vhelp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;font-size:.76rem;color:var(--dim)}.vhelp .msg.slow{color:var(--yellow)}.vhelp button,.vhelp a{font:inherit;font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px;border-radius:999px;border:1px solid var(--faint);background:transparent;color:var(--white);cursor:pointer;text-decoration:none}.vhelp button:hover,.vhelp a:hover{border-color:var(--yellow);color:var(--yellow)}.vw .vfall{position:absolute;inset:0;width:100%;height:100%}
 /* VIDEO:fin */
 .dnote{margin:16px 0 0;color:var(--dim);font-size:.8rem;line-height:1.45}
 .made{border-top:1px solid var(--faint);padding:46px 0 54px;text-align:center;margin-top:56px}
@@ -361,6 +362,7 @@ dialog::backdrop{background:rgba(0,0,0,.18)}
   <div class="dsec dvid" id="dvid" hidden>
    <div class="dlab">Previsualización <small>video</small></div>
    <div class="vgal"><div class="vw"><iframe id="vfr" class="vfr" title="Video de la pieza" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div></div>
+   <div class="vhelp"><span class="msg">¿Se detiene o sale en negro?</span><button type="button" id="vreload">Recargar</button><a id="vdrive" target="_blank" rel="noopener">Abrir en Drive</a></div>
   </div>
 
   <div class="dsec" id="dguis" hidden><div class="dlab">Guion <small>texto para grabar</small></div><p id="dgui" style="white-space:pre-line"></p></div>
@@ -557,9 +559,17 @@ function galeria(p){
 /* GALERIA:fin */
 /* VIDEO:inicio */
 function videoPrev(p){
- var sec=document.getElementById('dvid'), fr=document.getElementById('vfr');
- if(!p.video){ sec.hidden=true; fr.removeAttribute('src'); return; }
- sec.hidden=false; fr.src='https://drive.google.com/file/d/'+encodeURIComponent(p.video)+'/preview';
+ var sec=document.getElementById('dvid'), fr=document.getElementById('vfr'), box=fr.parentNode, old=box.querySelector('.vfall');
+ if(old)old.remove(); fr.removeAttribute('src'); fr.style.visibility='hidden';
+ if(!p.video){ sec.hidden=true; return; }
+ sec.hidden=false;
+ var u='https://drive.google.com/file/d/'+encodeURIComponent(p.video)+'/preview';
+ document.getElementById('vdrive').href='https://drive.google.com/file/d/'+encodeURIComponent(p.video)+'/view';
+ var b=el('button','gplay vfall',''); b.type='button'; b.setAttribute('aria-label','Reproducir video');
+ var im=new Image(); im.alt=''; im.decoding='async'; im.onerror=function(){im.remove();}; im.src=dthumb(p.video,480); b.appendChild(im); b.appendChild(el('span','pp',''));
+ b.onclick=function(){ fr.style.visibility=''; fr.src=u; b.remove(); };
+ box.appendChild(b);
+ document.getElementById('vreload').onclick=function(){ fr.style.visibility=''; if(b.parentNode)b.remove(); fr.src='about:blank'; setTimeout(function(){fr.src=u;},200); };
 }
 document.getElementById('det').addEventListener('close',function(){ var f=document.getElementById('vfr'); if(f) f.removeAttribute('src'); document.documentElement.classList.remove('lk'); });
 /* VIDEO:fin */
@@ -600,7 +610,20 @@ document.getElementById('dcopy').onclick=function(){
 <script>
 (function(){var cal=document.querySelector("#split .calpane"),bp=document.querySelector("#split .boardpane"),gp=document.getElementById("galpane"),bc=document.getElementById("b-cal"),be=document.getElementById("b-est"),bg=document.getElementById("b-gal"),th=document.querySelector("#lay .thumb");function place(){var a=document.querySelector("#lay [aria-pressed=\"true\"]")||bc;th.style.width=a.offsetWidth+"px";th.style.transform="translateX("+a.offsetLeft+"px)";}function show(v){cal.hidden=v!=="cal";bp.hidden=v!=="est";gp.hidden=v!=="gal";bc.setAttribute("aria-pressed",String(v==="cal"));be.setAttribute("aria-pressed",String(v==="est"));bg.setAttribute("aria-pressed",String(v==="gal"));place();}bc.onclick=function(){show("cal")};be.onclick=function(){show("est")};bg.onclick=function(){show("gal")};window.addEventListener("resize",place);show("cal");})();
 </script>
-<script>(function(){var g=document.getElementById("galpane");if(!g)return;g.addEventListener("click",function(e){var b=e.target.closest(".gplay");if(!b)return;var f=document.createElement("iframe");f.src="https://drive.google.com/file/d/"+encodeURIComponent(b.dataset.v)+"/preview";f.allow="autoplay; fullscreen";f.allowFullscreen=true;f.title="Reel";var w=b.parentNode;w.classList.add("on");w.replaceChild(f,b)})})();</script><script>(function(){var b=document.getElementById("gfil");if(!b)return;b.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;b.querySelectorAll("button").forEach(function(y){y.classList.toggle("on",y===x)});document.querySelectorAll("#galpane .gi").forEach(function(g){g.hidden=x.dataset.f!=="all"&&g.dataset.s!==x.dataset.f})})})();</script><script>
+<script>(function(){var g=document.getElementById("galpane");if(!g)return;var cur=null;
+function src(id){return "https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview"}
+function stop(){if(!cur)return;var c=cur;cur=null;clearTimeout(c.st.t);c.h.remove();c.f.replaceWith(c.b);c.w.classList.remove("on")}
+var lay=document.getElementById("lay");if(lay)lay.addEventListener("click",stop);
+var fil=document.getElementById("gfil");if(fil)fil.addEventListener("click",stop);
+g.addEventListener("click",function(e){var b=e.target.closest(".gplay");if(!b)return;stop();
+var id=b.dataset.v,w=b.parentNode,f=document.createElement("iframe"),st={t:0};
+f.allow="autoplay; fullscreen; encrypted-media";f.allowFullscreen=true;f.title="Reel";
+var h=document.createElement("div");h.className="vhelp";h.innerHTML='<span class="msg">¿Se detiene o sale en negro?</span><button type="button">Recargar</button><a target="_blank" rel="noopener">Abrir en Drive</a>';
+var m=h.querySelector(".msg");h.querySelector("a").href="https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
+function arm(){clearTimeout(st.t);m.className="msg";m.textContent="¿Se detiene o sale en negro?";st.t=setTimeout(function(){m.className="msg slow";m.textContent="Está tardando. Recarga o ábrelo en Drive."},9000)}
+f.addEventListener("load",function(){clearTimeout(st.t)});
+h.querySelector("button").onclick=function(){clearTimeout(st.t);f.src="about:blank";setTimeout(function(){f.src=src(id);arm()},200)};
+f.src=src(id);w.classList.add("on");w.replaceChild(f,b);w.after(h);arm();cur={f:f,b:b,w:w,h:h,st:st}})})();</script><script>(function(){var b=document.getElementById("gfil");if(!b)return;b.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;b.querySelectorAll("button").forEach(function(y){y.classList.toggle("on",y===x)});document.querySelectorAll("#galpane .gi").forEach(function(g){g.hidden=x.dataset.f!=="all"&&g.dataset.s!==x.dataset.f})})})();</script><script>
 (function(){
  var lay=document.getElementById("lay"), th=lay&&lay.querySelector(".thumb");
  if(!th||!th.animate) return;

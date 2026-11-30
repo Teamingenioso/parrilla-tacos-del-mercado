@@ -136,7 +136,7 @@ h3{font-size:1.35rem;margin:0 0 8px;font-weight:800;text-wrap:balance}
 .cell.empty{border:0;background:none}
 .cell.out{filter:blur(.62px);opacity:.5;pointer-events:none}
 .cell.today{outline:2px solid var(--yellow);outline-offset:-2px}
-.cell.today .dn b{color:var(--yellow)}
+.cell.today,.cell.today.has{background:var(--yellow)!important;border-color:var(--yellow)!important;outline:0}.cell.today .dn b,.cell.today .dn span{color:#000!important}.cell.today .dn::after{background:#000!important;color:var(--yellow)!important}
 .cell.today .dn{display:flex;align-items:center}
 .cell.today .dn::after{content:"Hoy";margin-left:auto;background:var(--yellow);color:var(--black);font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
 .dn{display:flex;gap:6px;align-items:baseline}

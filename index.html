@@ -251,6 +251,12 @@ dialog::backdrop{background:rgba(0,0,0,.18)}
 .vgal{display:flex;justify-content:center;border:1px solid var(--faint);border-radius:12px;overflow:hidden;background:#000}
 .vfr{display:block;border:0;width:auto;max-width:100%;height:min(72vh,640px);aspect-ratio:9/16;background:#000}
 .vhelp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;font-size:.76rem;color:var(--dim)}.vhelp .msg.slow{color:var(--yellow)}.vhelp button,.vhelp a{font:inherit;font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px;border-radius:999px;border:1px solid var(--faint);background:transparent;color:var(--white);cursor:pointer;text-decoration:none}.vhelp button:hover,.vhelp a:hover{border-color:var(--yellow);color:var(--yellow)}.vw .vfall{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.gv iframe,.vw .vfr{width:117.7%!important;height:calc(117.7% + 54px)!important;top:-46px!important;transform:scale(.85);transform-origin:0 0}.vhelp .msg:not(.slow){display:none}.vhelp{gap:6px;margin-top:6px}.vhelp button,.vhelp a{padding:5px 10px;font-size:.6rem}.dlinks{gap:8px!important}.dlinks a,.dlinks button.gopen,.gopen{padding:7px 12px;font-size:.66rem}.gfil button{padding:7px 13px;font-size:.68rem}.gi .top .pill{font-size:.6rem;padding:3px 8px}}
+.gv.vz,.vw.vz{position:fixed!important;inset:0;z-index:2147483000;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;margin:0!important;background:#000;overflow:hidden}
+.gv.vz iframe,.vw.vz .vfr{position:absolute!important;left:0!important;top:-46px!important;width:100%!important;height:calc(100% + 46px)!important;transform:none!important}
+#det.vzd{transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}
+.gi.zi{content-visibility:visible!important;animation:none!important;contain:none!important}
+.vzx{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;z-index:5;font:inherit;font-weight:800;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:0;background:var(--yellow);color:#000;cursor:pointer}
 /* VIDEO:fin */
 .dnote{margin:16px 0 0;color:var(--dim);font-size:.8rem;line-height:1.45}
 .made{border-top:1px solid var(--faint);padding:46px 0 54px;text-align:center;margin-top:56px}
@@ -362,7 +368,7 @@ dialog::backdrop{background:rgba(0,0,0,.18)}
   <div class="dsec dvid" id="dvid" hidden>
    <div class="dlab">Previsualización <small>video</small></div>
    <div class="vgal"><div class="vw"><iframe id="vfr" class="vfr" title="Video de la pieza" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div></div>
-   <div class="vhelp"><span class="msg">¿Se detiene o sale en negro?</span><button type="button" id="vreload">Recargar</button><a id="vdrive" target="_blank" rel="noopener">Abrir en Drive</a></div>
+   <div class="vhelp"><span class="msg">¿Se detiene o sale en negro?</span><button type="button" id="vreload">Recargar</button><button type="button" id="vzoom">Ampliar</button><a id="vdrive" target="_blank" rel="noopener">Abrir en Drive</a></div>
   </div>
 
   <div class="dsec" id="dguis" hidden><div class="dlab">Guion <small>texto para grabar</small></div><p id="dgui" style="white-space:pre-line"></p></div>
@@ -558,8 +564,10 @@ function galeria(p){
 })();
 /* GALERIA:fin */
 /* VIDEO:inicio */
+function vzOn(c){c.classList.add("vz");document.getElementById("det").classList.add("vzd");var x=document.createElement("button");x.type="button";x.className="vzx";x.textContent="Cerrar";x.onclick=function(){vzOff(c)};c.appendChild(x);c._x=x}
+function vzOff(c){c.classList.remove("vz");document.getElementById("det").classList.remove("vzd");if(c._x){c._x.remove();c._x=null}}
 function videoPrev(p){
- var sec=document.getElementById('dvid'), fr=document.getElementById('vfr'), box=fr.parentNode, old=box.querySelector('.vfall');
+ var sec=document.getElementById('dvid'), fr=document.getElementById('vfr'), box=fr.parentNode, old=box.querySelector('.vfall'); vzOff(box); document.getElementById('vzoom').onclick=function(){ if(box.classList.contains('vz'))vzOff(box); else vzOn(box); };
  if(old)old.remove(); fr.removeAttribute('src'); fr.style.visibility='hidden';
  if(!p.video){ sec.hidden=true; return; }
  sec.hidden=false;
@@ -612,17 +620,21 @@ document.getElementById('dcopy').onclick=function(){
 </script>
 <script>(function(){var g=document.getElementById("galpane");if(!g)return;var cur=null;
 function src(id){return "https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview"}
-function stop(){if(!cur)return;var c=cur;cur=null;clearTimeout(c.st.t);c.h.remove();c.f.replaceWith(c.b);c.w.classList.remove("on")}
+function zoomOn(c,host){c.classList.add("vz");if(host)host.classList.add("zi");document.documentElement.classList.add("lk");var x=document.createElement("button");x.type="button";x.className="vzx";x.textContent="Cerrar";x.onclick=function(){zoomOff(c,host)};c.appendChild(x);c._x=x}
+function zoomOff(c,host){c.classList.remove("vz");if(host)host.classList.remove("zi");if(c._x){c._x.remove();c._x=null}if(!document.getElementById("det").open)document.documentElement.classList.remove("lk")}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur&&cur.w.classList.contains("vz"))zoomOff(cur.w,cur.w.closest(".gi"))});
+function stop(){if(!cur)return;var c=cur;cur=null;clearTimeout(c.st.t);zoomOff(c.w,c.w.closest(".gi"));c.h.remove();c.f.replaceWith(c.b);c.w.classList.remove("on")}
 var lay=document.getElementById("lay");if(lay)lay.addEventListener("click",stop);
 var fil=document.getElementById("gfil");if(fil)fil.addEventListener("click",stop);
 g.addEventListener("click",function(e){var b=e.target.closest(".gplay");if(!b)return;stop();
 var id=b.dataset.v,w=b.parentNode,f=document.createElement("iframe"),st={t:0};
 f.allow="autoplay; fullscreen; encrypted-media";f.allowFullscreen=true;f.title="Reel";
-var h=document.createElement("div");h.className="vhelp";h.innerHTML='<span class="msg">¿Se detiene o sale en negro?</span><button type="button">Recargar</button><a target="_blank" rel="noopener">Abrir en Drive</a>';
+var h=document.createElement("div");h.className="vhelp";h.innerHTML='<span class="msg">¿Se detiene o sale en negro?</span><button type="button" class="rl">Recargar</button><button type="button" class="zm">Ampliar</button><a target="_blank" rel="noopener">Abrir en Drive</a>';
 var m=h.querySelector(".msg");h.querySelector("a").href="https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
 function arm(){clearTimeout(st.t);m.className="msg";m.textContent="¿Se detiene o sale en negro?";st.t=setTimeout(function(){m.className="msg slow";m.textContent="Está tardando. Recarga o ábrelo en Drive."},9000)}
 f.addEventListener("load",function(){clearTimeout(st.t)});
-h.querySelector("button").onclick=function(){clearTimeout(st.t);f.src="about:blank";setTimeout(function(){f.src=src(id);arm()},200)};
+h.querySelector(".zm").onclick=function(){if(w.classList.contains("vz"))zoomOff(w,w.closest(".gi"));else zoomOn(w,w.closest(".gi"))};
+h.querySelector(".rl").onclick=function(){clearTimeout(st.t);f.src="about:blank";setTimeout(function(){f.src=src(id);arm()},200)};
 f.src=src(id);w.classList.add("on");w.replaceChild(f,b);w.after(h);arm();cur={f:f,b:b,w:w,h:h,st:st}})})();</script><script>(function(){var b=document.getElementById("gfil");if(!b)return;b.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;b.querySelectorAll("button").forEach(function(y){y.classList.toggle("on",y===x)});document.querySelectorAll("#galpane .gi").forEach(function(g){g.hidden=x.dataset.f!=="all"&&g.dataset.s!==x.dataset.f})})})();</script><script>
 (function(){
  var lay=document.getElementById("lay"), th=lay&&lay.querySelector(".thumb");

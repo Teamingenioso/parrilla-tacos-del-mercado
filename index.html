@@ -597,6 +597,7 @@ function open(i){
  document.getElementById('dopt').textContent=p.opt;
  var lk=document.getElementById('dlinks'); lk.textContent='';
  if(p.vurl){var a=el('a','vid',p.vlabel); a.href=p.vurl; a.target='_blank'; a.rel='noopener'; lk.appendChild(a);}
+ if(p.video){var dl=el('a','vid','DESCARGAR'); dl.href='https://drive.google.com/uc?export=download&id='+p.video; dl.target='_blank'; dl.rel='noopener'; dl.setAttribute('download',''); lk.appendChild(dl);}
  if(p.codeUrl){var b=el('a',null,p.codeLabel); b.href=p.codeUrl; b.target='_blank'; b.rel='noopener'; lk.appendChild(b);}
  document.getElementById('dcopy').textContent='Copiar caption';
  galeria(p); videoPrev(p);
